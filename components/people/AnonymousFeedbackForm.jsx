@@ -39,7 +39,14 @@ export default function AnonymousFeedbackForm() {
     return ist.getUTCDay() === 6;
   })();
   const restrictedToSaturday =
-    ["member", "qa"].includes(userRole) && !isSaturdayIst;
+    [
+      "manager",
+      "subadmin",
+      "sublead",
+      "member",
+      "qa",
+      "technical_coordinator",
+    ].includes(userRole) && !isSaturdayIst;
 
   const {
     register,

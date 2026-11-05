@@ -19,6 +19,13 @@ const VALUE_TONES = {
   testing: "warning",
   client_review: "warning",
   completed: "success",
+  completed_on_time: "success",
+  "completed on time": "success",
+  "on time": "success",
+  completed_late: "warning",
+  "completed late": "warning",
+  late: "warning",
+  overdue: "danger",
   blocked: "danger",
   // project status
   planning: "muted",

@@ -60,6 +60,7 @@ export default function TaskDrawer({ task: taskStub, onClose, directory = [] }) 
   const [endTimeDraft, setEndTimeDraft] = useState("");
   const [actualHoursDraft, setActualHoursDraft] = useState("");
   const [bonusPointsDraft, setBonusPointsDraft] = useState("");
+  const [deadlineDraft, setDeadlineDraft] = useState("");
 
   const open = Boolean(taskStub);
   const { data: task } = useQuery({
@@ -95,6 +96,10 @@ export default function TaskDrawer({ task: taskStub, onClose, directory = [] }) 
     setBonusPointsDraft(task?.bonusPoints ?? 0);
   }, [task?._id, task?.bonusPoints]);
 
+  useEffect(() => {
+    setDeadlineDraft(task?.deadline ? task.deadline.slice(0, 10) : "");
+  }, [task?._id, task?.deadline]);
+
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ["task", taskStub?._id] });
     queryClient.invalidateQueries({ queryKey: ["tasks"] });
@@ -115,6 +120,15 @@ export default function TaskDrawer({ task: taskStub, onClose, directory = [] }) 
     onMutate: () => setApiError(""),
     mutationFn: (payload) => updateTask({ id: taskStub._id, ...payload }),
     onSuccess: invalidate,
+    onError: showError,
+  });
+
+  // Separate mutation for deadline edits so we can show a success toast
+  // (deadline changes are infrequent and significant, unlike status ticks).
+  const saveDeadline = useMutation({
+    onMutate: () => setApiError(""),
+    mutationFn: (deadline) => updateTask({ id: taskStub._id, deadline }),
+    onSuccess: () => { invalidate(); toast.success("Deadline updated"); },
     onError: showError,
   });
 
@@ -336,15 +350,52 @@ export default function TaskDrawer({ task: taskStub, onClose, directory = [] }) 
           <div className="grid grid-cols-1 gap-4 rounded-card border border-border bg-background/60 p-4 text-sm sm:grid-cols-3">
             <div>
               <p className="text-xs text-muted">Deadline</p>
-              <p className="mt-0.5 flex items-center gap-1.5 font-medium tabular-nums">
-                {fmtDate(task.deadline)}
-                {(task.startTime || task.endTime) && (
-                  <span className="text-xs font-normal text-muted">
-                    {fmtTime(task.startTime)}–{fmtTime(task.endTime)}
-                  </span>
-                )}
-                {isTaskOverdue(task) && <Badge value="overdue" tone="danger" />}
-              </p>
+              {me?.role === "admin" ? (
+                <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                  <input
+                    aria-label="Deadline"
+                    type="date"
+                    value={deadlineDraft}
+                    disabled={saveDeadline.isPending}
+                    onChange={(e) => setDeadlineDraft(e.target.value)}
+                    className="rounded-input border border-border bg-surface px-2 py-1 text-sm font-medium tabular-nums outline-none transition-colors duration-150 focus:border-primary disabled:opacity-50"
+                  />
+                  <Button
+                    variant="secondary"
+                    disabled={saveDeadline.isPending || deadlineDraft === (task.deadline ? task.deadline.slice(0, 10) : "")}
+                    onClick={() => saveDeadline.mutate(deadlineDraft || null)}
+                  >
+                    Save deadline
+                  </Button>
+                  {task.status === "completed" ? (
+                    task.completedOnTime === false ? (
+                      <Badge value="completed late" tone="warning" />
+                    ) : (
+                      <Badge value="completed on time" tone="success" />
+                    )
+                  ) : (
+                    isTaskOverdue(task) && <Badge value="overdue" tone="danger" />
+                  )}
+                </div>
+              ) : (
+                <p className="mt-0.5 flex items-center gap-1.5 font-medium tabular-nums">
+                  {fmtDate(task.deadline)}
+                  {(task.startTime || task.endTime) && (
+                    <span className="text-xs font-normal text-muted">
+                      {fmtTime(task.startTime)}–{fmtTime(task.endTime)}
+                    </span>
+                  )}
+                  {task.status === "completed" ? (
+                    task.completedOnTime === false ? (
+                      <Badge value="completed late" tone="warning" />
+                    ) : (
+                      <Badge value="completed on time" tone="success" />
+                    )
+                  ) : (
+                    isTaskOverdue(task) && <Badge value="overdue" tone="danger" />
+                  )}
+                </p>
+              )}
             </div>
             <div>
               <p className="text-xs text-muted">Estimated</p>

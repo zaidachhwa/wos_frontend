@@ -76,6 +76,12 @@ export default function TaskTable({ tasks, onOpen, selected, onToggleSelect, onT
                 <span className="inline-flex items-center gap-1.5">
                   {fmtDate(t.deadline)}
                   {isTaskOverdue(t) && <Badge value="overdue" tone="danger" />}
+                  {t.status === "completed" && t.completedOnTime === true && (
+                    <Badge value="on time" tone="success" />
+                  )}
+                  {t.status === "completed" && t.completedOnTime === false && (
+                    <Badge value="late" tone="warning" />
+                  )}
                 </span>
               </td>
               <td className="hidden px-4 py-3 tabular-nums text-muted md:table-cell">{t.estimatedHours ?? "—"}</td>

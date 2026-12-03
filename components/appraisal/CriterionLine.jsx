@@ -71,15 +71,36 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
 
       {editable && entry.type !== "automatic" && !entry.hasSubCriteria && <CriterionEvaluation entry={entry} meta={meta} onSave={onSave} saving={saving} />}
       {!editable && entry.periods?.length > 0 && (
-        <ul className="mt-2 flex flex-wrap gap-1.5 text-xs">
+        <ul className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
           {entry.periods.map((p) => (
-            <li key={p.startDate} className="rounded-btn border border-border px-2 py-0.5">
-              {p.label?.split(" (")[0] || p.startDate}: <span className="font-medium">{p.ratingLabel || "—"}</span>
+            <li key={p.startDate} className="rounded-btn border border-border bg-background/40 px-3 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium">{p.label?.split(" (")[0] || p.startDate}</span>
+                <span className="font-medium tabular-nums">
+                  {p.ratingLabel ? `${p.ratingLabel}${p.pct !== null && p.pct !== undefined ? ` (${fmtPct(p.pct)})` : ""}` : "—"}
+                </span>
+              </div>
+              {p.comment && <p className="mt-1 text-muted">Remark: {p.comment}</p>}
             </li>
           ))}
         </ul>
       )}
-      {!editable && entry.comment && <p className="mt-2 text-xs text-muted">HR note: {entry.comment}</p>}
+      {!editable && entry.feedbacks?.length > 0 && (
+        <ul className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+          {entry.feedbacks.map((f, idx) => (
+            <li key={f.id || idx} className="rounded-btn border border-border bg-background/40 px-3 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-medium">{f.label || `Feedback ${idx + 1}`}</span>
+                <span className="font-medium tabular-nums">
+                  {f.ratingLabel ? `${f.ratingLabel}${f.pct !== null && f.pct !== undefined ? ` (${fmtPct(f.pct)})` : ""}` : "—"}
+                </span>
+              </div>
+              {f.comment && <p className="mt-1 text-muted">Remark: {f.comment}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!editable && entry.comment && <p className="mt-2 text-xs text-muted">Remark: {entry.comment}</p>}
     </li>
   );
 }

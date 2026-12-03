@@ -22,7 +22,7 @@ export const openEmployeeMonth = async ({ userId, month }) => {
 
 export const fetchMyAppraisals = async () => {
   const { data } = await axiosInstance.get("/appraisals/my");
-  return data.data.history;
+  return data.data;
 };
 
 export const fetchTeamAppraisals = async (month) => {

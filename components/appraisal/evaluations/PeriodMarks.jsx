@@ -34,10 +34,13 @@ export default function PeriodMarks({ criterion, onMark, compact = false }) {
                 {p.startDate === p.endDate ? shortDate(p.startDate) : `${shortDate(p.startDate)} – ${shortDate(p.endDate)}`}
               </p>
               {ev ? (
-                <p className="mt-1 font-medium capitalize" title={ev.comment || undefined}>
-                  {ev.rating} · {ev.numericScore}%
-                  {ev.evaluator?.name && <span className="block font-normal normal-case text-muted">by {ev.evaluator.name}</span>}
-                </p>
+                <div className="mt-1 space-y-0.5">
+                  <p className="font-medium capitalize">
+                    {ev.rating} · {ev.numericScore}%
+                    {ev.evaluator?.name && <span className="block font-normal normal-case text-muted">by {ev.evaluator.name}</span>}
+                  </p>
+                  {ev.comment && <p className="line-clamp-2 text-[11px] font-normal text-muted">“{ev.comment}”</p>}
+                </div>
               ) : onMark ? (
                 <button
                   type="button"

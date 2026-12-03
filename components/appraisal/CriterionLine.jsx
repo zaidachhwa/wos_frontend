@@ -80,6 +80,21 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
                   {p.ratingLabel ? `${p.ratingLabel}${p.pct !== null && p.pct !== undefined ? ` (${fmtPct(p.pct)})` : ""}` : "—"}
                 </span>
               </div>
+              {p.feedbacks?.length > 0 && (
+                <ul className="mt-1.5 space-y-1 border-t border-border/50 pt-1.5">
+                  {p.feedbacks.map((f, idx) => (
+                    <li key={f.id || idx} className="text-muted">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium text-foreground">{f.label || `Feedback ${idx + 1}`}</span>
+                        <span className="tabular-nums">
+                          {f.ratingLabel ? `${f.ratingLabel}${f.pct !== null && f.pct !== undefined ? ` (${fmtPct(f.pct)})` : ""}` : "—"}
+                        </span>
+                      </div>
+                      {f.comment && <p className="mt-0.5">Remark: {f.comment}</p>}
+                    </li>
+                  ))}
+                </ul>
+              )}
               {p.comment && <p className="mt-1 text-muted">Remark: {p.comment}</p>}
             </li>
           ))}

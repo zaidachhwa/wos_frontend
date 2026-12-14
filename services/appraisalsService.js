@@ -20,6 +20,7 @@ export const openEmployeeMonth = async ({ userId, month }) => {
   return data.data.appraisal;
 };
 
+// { history, employee: { joinedAt } }
 export const fetchMyAppraisals = async () => {
   const { data } = await axiosInstance.get("/appraisals/my");
   return data.data;
@@ -46,6 +47,7 @@ const appraisalAction = async (method, url, body) => {
 };
 
 export const saveHrInputs = ({ id, ...body }) => appraisalAction("patch", `/appraisals/${id}/hr-inputs`, body);
+export const saveAbsentWeeks = ({ id, weeks }) => appraisalAction("patch", `/appraisals/${id}/absent-weeks`, { weeks });
 export const saveEvaluation = ({ id, criterionKey, ...body }) => appraisalAction("patch", `/appraisals/${id}/evaluations/${criterionKey}`, body);
 export const recalculateAppraisal = (id) => appraisalAction("post", `/appraisals/${id}/recalculate`);
 export const submitAppraisal = (id) => appraisalAction("post", `/appraisals/${id}/submit`);

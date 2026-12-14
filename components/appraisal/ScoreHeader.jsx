@@ -2,15 +2,16 @@ import Link from "next/link";
 
 import ClassificationBadge from "@/components/appraisal/ClassificationBadge";
 import IncrementBadge from "@/components/appraisal/IncrementBadge";
+import TenureBadge from "@/components/appraisal/TenureBadge";
 import Badge from "@/components/ui/Badge";
-import { STATUS_LABELS, STATUS_TONES, fmtDateTime, fmtScore, monthLabel } from "@/lib/appraisal";
+import { STATUS_LABELS, STATUS_TONES, fmtDateOnly, fmtDateTime, fmtScore, monthLabel } from "@/lib/appraisal";
 
 // Employee identity + the big overall score card. Finalized appraisals show
 // the employee as they were at finalization (employeeSnapshot).
 export default function ScoreHeader({ appraisal, showHistoryLink }) {
   const snap = appraisal.status === "finalized" ? appraisal.employeeSnapshot : null;
   const u = appraisal.user || {};
-  const fmtDateOnly = (d) => d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : null;
+  const joinedAt = u.joinedAt || u.createdAt || null;
   const scoreFrom = fmtDateOnly(appraisal.hrInputs?.scoreFrom);
   const scoreTo = fmtDateOnly(appraisal.hrInputs?.scoreTo);
   const fields = [
@@ -18,6 +19,7 @@ export default function ScoreHeader({ appraisal, showHistoryLink }) {
     ["Email", snap?.email || u.email],
     ["Department", snap?.departmentName || u.department?.name || "Unassigned"],
     ["Designation", snap?.designation || u.designation || "—"],
+    ["Joined on", fmtDateOnly(joinedAt)],
     ["Appraisal month", monthLabel(appraisal.month)],
     ...(scoreFrom || scoreTo ? [["Score period", `${scoreFrom || "—"} → ${scoreTo || "—"}`]] : []),
     ["Evaluator", appraisal.finalizedBy?.name || appraisal.evaluator?.name || (appraisal.autoFinalized ? "System (auto-finalized)" : "—")],
@@ -29,6 +31,7 @@ export default function ScoreHeader({ appraisal, showHistoryLink }) {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-xl font-semibold tracking-tight">{snap?.name || u.name}</h1>
           <Badge value={STATUS_LABELS[appraisal.status]} tone={STATUS_TONES[appraisal.status]} />
+          <TenureBadge joinedAt={joinedAt} />
         </div>
         <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
           {fields.map(([k, v]) => (

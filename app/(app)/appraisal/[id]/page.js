@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ChevronLeft, ShieldAlert } from "lucide-react";
 
+import AbsentWeeksCard from "@/components/appraisal/AbsentWeeksCard";
 import CriterionLine from "@/components/appraisal/CriterionLine";
 import HrInputsCard from "@/components/appraisal/HrInputsCard";
 import ScoreComposition from "@/components/appraisal/ScoreComposition";
@@ -19,6 +20,7 @@ import {
   finalizeAppraisal,
   recalculateAppraisal,
   reopenAppraisal,
+  saveAbsentWeeks,
   saveEvaluation,
   saveHrInputs,
   submitAppraisal,
@@ -69,6 +71,14 @@ export default function AppraisalDetailPage({ params }) {
     onError,
   });
   const evaluate = useMutation({ mutationFn: (body) => saveEvaluation({ id, ...body }), onSuccess, onError });
+  const absence = useMutation({
+    mutationFn: (weeks) => saveAbsentWeeks({ id, weeks }),
+    onSuccess: (fresh) => {
+      onSuccess(fresh);
+      toast.success("Absent weeks saved");
+    },
+    onError,
+  });
 
   if (isLoading) return <Skeleton className="mx-auto h-96 max-w-[1200px] rounded-card" />;
   if (error) {
@@ -87,7 +97,8 @@ export default function AppraisalDetailPage({ params }) {
   const editable = canManage && a.status !== "finalized";
   const monthEnded = new Date() > new Date(a.periodEnd);
   const metaByKey = new Map((a.criteriaMeta || []).map((c) => [c.key, c]));
-  const busy = action.isPending || inputs.isPending || evaluate.isPending;
+  const busy = action.isPending || inputs.isPending || evaluate.isPending || absence.isPending;
+  const adj = a.absenceAdjustment;
   const run = (name, body) => action.mutateAsync({ name, body }).catch(() => {});
 
   return (
@@ -143,14 +154,24 @@ export default function AppraisalDetailPage({ params }) {
               </section>
             );
           })}
-          <div className="flex items-center justify-between rounded-card border border-border bg-surface px-5 py-4">
-            <span className="font-semibold">Total</span>
-            <span className="text-lg font-semibold tabular-nums">{fmtScore(a.totalScore)} / 100</span>
+          <div className="rounded-card border border-border bg-surface px-5 py-4">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold">Total</span>
+              <span className="text-lg font-semibold tabular-nums">{fmtScore(a.totalScore)} / 100</span>
+            </div>
+            {adj && (
+              <p className="mt-1 text-xs text-muted">
+                Absent all month for {fmtScore(adj.fullWeight - adj.countedWeight)}% of the weightage, so it isn&apos;t counted: criteria {fmtScore(adj.rawTotal)} / {fmtScore(adj.countedWeight)} scaled to {fmtScore(a.baseScore)} / {fmtScore(adj.fullWeight)}.
+              </p>
+            )}
           </div>
         </div>
 
         <aside className="space-y-6">
           <ScoreComposition key={`${a.directorAssessment?.updatedAt}-${a.specialBonus?.updatedAt}`} appraisal={a} queryKey={key} />
+          {(canManage || a.absentWeeks?.length > 0) && (
+            <AbsentWeeksCard appraisal={a} editable={editable} saving={absence.isPending} onSave={(weeks) => absence.mutateAsync(weeks).catch(() => {})} />
+          )}
           {canManage && <HrInputsCard key={a.hrInputs?.updatedAt || "new"} appraisal={a} editable={editable} saving={inputs.isPending} onSave={(b) => inputs.mutateAsync(b).catch(() => {})} />}
           {a.improvementAreas?.length > 0 && (
             <section className="rounded-card border border-border bg-surface p-5">

@@ -12,6 +12,7 @@ import ClassificationBadge from "@/components/appraisal/ClassificationBadge";
 import IncrementBadge from "@/components/appraisal/IncrementBadge";
 import MonthPicker from "@/components/appraisal/MonthPicker";
 import StatTile from "@/components/appraisal/StatTile";
+import TenureBadge from "@/components/appraisal/TenureBadge";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
@@ -228,6 +229,9 @@ export default function AppraisalDashboard({ initialMonth }) {
                   <td className="px-4 py-3">
                     <p className="font-medium">{r.user.name}</p>
                     <p className="text-xs text-muted">{r.user.email}</p>
+                    <div className="mt-1">
+                      <TenureBadge joinedAt={r.user.joinedAt} size="sm" />
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-muted">{r.department.name}</td>
                   <td className="px-4 py-3 text-muted">{r.team?.name || "—"}</td>

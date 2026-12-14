@@ -74,12 +74,15 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
       {!editable && entry.periods?.length > 0 && (
         <ul className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
           {entry.periods.map((p) => (
-<<<<<<< Updated upstream
             <li key={p.startDate} className="rounded-btn border border-border bg-background/40 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">{p.label?.split(" (")[0] || p.startDate}</span>
-                <span className="font-medium tabular-nums">
-                  {p.ratingLabel ? `${p.ratingLabel}${p.pct !== null && p.pct !== undefined ? ` (${fmtPct(p.pct)})` : ""}` : "—"}
+                <span className={`font-medium tabular-nums ${p.absent ? "text-danger" : ""}`}>
+                  {p.absent
+                    ? "Absent — not counted"
+                    : p.ratingLabel
+                      ? `${p.ratingLabel}${p.pct !== null && p.pct !== undefined ? ` (${fmtPct(p.pct)})` : ""}`
+                      : "—"}
                 </span>
               </div>
               {p.feedbacks?.length > 0 && (
@@ -98,10 +101,6 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
                 </ul>
               )}
               {p.comment && <p className="mt-1 text-muted">Remark: {p.comment}</p>}
-=======
-            <li key={p.startDate} className="rounded-btn border border-border px-2 py-0.5">
-              {p.label?.split(" (")[0] || p.startDate}: <span className={`font-medium ${p.absent ? "text-danger" : ""}`}>{p.absent ? "Absent" : p.ratingLabel || "—"}</span>
->>>>>>> Stashed changes
             </li>
           ))}
         </ul>

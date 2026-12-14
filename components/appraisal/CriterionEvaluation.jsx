@@ -123,7 +123,6 @@ function MultiFeedbackEditor({
                   </button>
                 </div>
               </div>
-<<<<<<< Updated upstream
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-[220px_1fr]">
                 <Input
                   aria-label={`Feedback ${idx + 1} team member or source`}
@@ -137,34 +136,8 @@ function MultiFeedbackEditor({
                   value={fb.comment}
                   onChange={(e) => updateRow(idx, { comment: e.target.value })}
                 />
-=======
-              {p.absent ? (
-                <span className="rounded-btn border border-danger/30 bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">Absent — not counted</span>
-              ) : (
-              <div role="radiogroup" aria-label={`${entry.name} rating for ${p.label}`} className="flex flex-wrap gap-1.5">
-                {(meta?.ratingOptions || []).map((o) => {
-                  const selected = p.ratingKey === o.key;
-                  return (
-                    <button
-                      key={o.key}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      disabled={saving}
-                      onClick={() => onSave({ periodStart: p.startDate, ratingKey: selected ? null : o.key })}
-                      className={`rounded-btn border px-2.5 py-1 text-xs font-medium transition-colors duration-150 disabled:opacity-50 ${
-                        selected ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface text-muted hover:text-primary"
-                      }`}
-                    >
-                      {o.label} <span className="opacity-70">({Number(o.pct).toFixed(2)}%)</span>
-                    </button>
-                  );
-                })}
->>>>>>> Stashed changes
               </div>
-              )}
             </div>
-<<<<<<< Updated upstream
           );
         })}
       </div>
@@ -182,18 +155,6 @@ function MultiFeedbackEditor({
           {hasDirtyText && (
             <Button type="button" size="sm" disabled={saving} onClick={() => persist(rows)}>
               Save details
-=======
-          ))}
-        </div>
-        <p className="text-xs text-muted">Score = average of the rated {entry.frequency === "biweekly" ? "fortnights" : entry.frequency === "daily" ? "days" : "weeks"}; absent weeks are not counted. Click a selected rating again to clear it.</p>
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <Textarea rows={2} placeholder="Comment / evidence (optional)" value={commentValue} onChange={(e) => setComment(e.target.value)} />
-          </div>
-          {comment !== null && comment !== (entry.comment || "") && (
-            <Button variant="secondary" disabled={saving} onClick={() => onSave({ comment }).then(() => setComment(null))}>
-              Save note
->>>>>>> Stashed changes
             </Button>
           )}
         </div>
@@ -235,6 +196,21 @@ export default function CriterionEvaluation({ entry, meta, onSave, saving }) {
         <div className="divide-y divide-border/60 rounded-btn border border-border">
           {entry.periods.map((p) => {
             const periodTitle = p.label?.split(" (")[0] || p.startDate;
+            // Absent (set in the Absent weeks card): not rated, not counted.
+            if (p.absent) {
+              return (
+                <div key={p.startDate} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
+                  <div className="text-sm">
+                    <span className="font-medium">{periodTitle}</span>
+                    <span className="ml-2 text-xs text-muted">
+                      {shortDate(p.startDate)}
+                      {p.endDate !== p.startDate && ` – ${shortDate(p.endDate)}`}
+                    </span>
+                  </div>
+                  <span className="rounded-btn border border-danger/30 bg-danger/10 px-2.5 py-1 text-xs font-medium text-danger">Absent — not counted</span>
+                </div>
+              );
+            }
             const draft = periodComments[p.startDate];
             const remarkValue = draft ?? p.comment ?? "";
             const remarkDirty = draft !== undefined && draft !== (p.comment || "");
@@ -359,7 +335,7 @@ export default function CriterionEvaluation({ entry, meta, onSave, saving }) {
           })}
         </div>
         <p className="text-xs text-muted">
-          Score = average of the rated {entry.frequency === "biweekly" ? "fortnights" : entry.frequency === "daily" ? "days" : "weeks"}. Click + on any row to add multiple team member feedbacks.
+          Score = average of the rated {entry.frequency === "biweekly" ? "fortnights" : entry.frequency === "daily" ? "days" : "weeks"}; absent weeks are not counted. Click + on any row to add multiple team member feedbacks.
         </p>
         {entry.comment && <p className="text-xs text-muted">Legacy note: {entry.comment}</p>}
       </div>

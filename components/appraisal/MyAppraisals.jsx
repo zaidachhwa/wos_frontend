@@ -6,23 +6,16 @@ import { useQuery } from "@tanstack/react-query";
 import { ClipboardCheck, MessageSquare, Target } from "lucide-react";
 
 import AppraisalHistoryTable from "@/components/appraisal/AppraisalHistoryTable";
-<<<<<<< Updated upstream
 import ClassificationBadge from "@/components/appraisal/ClassificationBadge";
 import CriterionLine from "@/components/appraisal/CriterionLine";
 import StatTile from "@/components/appraisal/StatTile";
-=======
 import TenureBadge from "@/components/appraisal/TenureBadge";
->>>>>>> Stashed changes
 import TrendChart from "@/components/appraisal/TrendChart";
 import Badge from "@/components/ui/Badge";
 import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import { fetchMyAppraisals } from "@/services/appraisalsService";
-<<<<<<< Updated upstream
-import { STATUS_LABELS, STATUS_TONES, fmtPct, fmtScore, monthLabel } from "@/lib/appraisal";
-=======
-import { fmtDateOnly } from "@/lib/appraisal";
->>>>>>> Stashed changes
+import { STATUS_LABELS, STATUS_TONES, fmtDateOnly, fmtPct, fmtScore, monthLabel } from "@/lib/appraisal";
 
 function RemarksList({ remarks, showMonth = false, emptyText }) {
   if (!remarks?.length) return <p className="text-sm text-muted">{emptyText}</p>;
@@ -59,10 +52,10 @@ function RemarksList({ remarks, showMonth = false, emptyText }) {
 // (current month + all-months average), and finalized monthly appraisals.
 export default function MyAppraisals() {
   const { data, isLoading } = useQuery({ queryKey: ["my-appraisals"], queryFn: fetchMyAppraisals });
-<<<<<<< Updated upstream
   const [tab, setTab] = useState("current");
 
   const history = data?.history || [];
+  const joinedAt = data?.employee?.joinedAt;
   const summary = data?.summary;
   const current = summary?.current || null;
   const allMonths = summary?.allMonths || null;
@@ -96,28 +89,20 @@ export default function MyAppraisals() {
 
   const allRemarkEntries = (allMonths?.remarks || []).filter((r) => r.comment || r.periodLabel);
   const currentRemarkEntries = (current?.remarks || []).filter((r) => r.comment || r.periodLabel);
-=======
-  const history = data?.history || [];
-  const joinedAt = data?.employee?.joinedAt;
->>>>>>> Stashed changes
 
   return (
     <div className="mx-auto max-w-[900px] space-y-6">
       <div>
         <h1 className="text-xl font-semibold tracking-tight">My appraisals</h1>
-<<<<<<< Updated upstream
         <p className="mt-1 text-sm text-muted">
           Track your current month&apos;s score, weekly marks and remarks, improvement pointers, and your all-months average.
         </p>
-=======
-        <p className="mt-1 text-sm text-muted">Your monthly performance appraisals, available once HR finalizes each month.</p>
         {joinedAt && (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
             <TenureBadge joinedAt={joinedAt} />
             <span>Joined on {fmtDateOnly(joinedAt)}</span>
           </div>
         )}
->>>>>>> Stashed changes
       </div>
 
       {isLoading ? (

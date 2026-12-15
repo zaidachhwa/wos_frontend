@@ -32,10 +32,10 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
                 : `${TYPE_LABELS[entry.type]} · weightage ${fmtScore(entry.weightage)}%`}
             {entry.periods?.length > 0 && ` · rated ${entry.frequency}`}
             {entry.noData && " · no data this month"}
-            {entry.excluded && " · not counted (absent all month)"}
+            {entry.excluded && (entry.notRequired ? " · not required (excluded from average)" : " · not counted (absent all month)")}
           </p>
         </div>
-        {entry.ratingLabel && <Badge value={entry.ratingLabel} tone="info" />}
+        {entry.ratingLabel && <Badge value={entry.ratingLabel} tone={entry.notRequired ? "muted" : "info"} />}
         {entry.complete === false && <Badge value={entry.hasSubCriteria ? "Sub-criteria pending" : "Needs input"} tone="warning" />}
         <div className="w-40">
           <p className="text-right text-sm font-semibold tabular-nums">
@@ -77,12 +77,14 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
             <li key={p.startDate} className="rounded-btn border border-border bg-background/40 px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">{p.label?.split(" (")[0] || p.startDate}</span>
-                <span className={`font-medium tabular-nums ${p.absent ? "text-danger" : ""}`}>
+                <span className={`font-medium tabular-nums ${p.absent ? "text-danger" : p.notRequired ? "text-muted" : ""}`}>
                   {p.absent
                     ? "Absent — not counted"
-                    : p.ratingLabel
-                      ? `${p.ratingLabel}${p.pct !== null && p.pct !== undefined ? ` (${fmtPct(p.pct)})` : ""}`
-                      : "—"}
+                    : p.notRequired
+                      ? "Not Required — excluded"
+                      : p.ratingLabel
+                        ? `${p.ratingLabel}${p.pct !== null && p.pct !== undefined ? ` (${fmtPct(p.pct)})` : ""}`
+                        : "—"}
                 </span>
               </div>
               {p.feedbacks?.length > 0 && (
@@ -92,7 +94,11 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-medium text-foreground">{f.label || `Feedback ${idx + 1}`}</span>
                         <span className="tabular-nums">
-                          {f.ratingLabel ? `${f.ratingLabel}${f.pct !== null && f.pct !== undefined ? ` (${fmtPct(f.pct)})` : ""}` : "—"}
+                          {f.notRequired
+                            ? "Not Required — excluded"
+                            : f.ratingLabel
+                              ? `${f.ratingLabel}${f.pct !== null && f.pct !== undefined ? ` (${fmtPct(f.pct)})` : ""}`
+                              : "—"}
                         </span>
                       </div>
                       {f.comment && <p className="mt-0.5">Remark: {f.comment}</p>}
@@ -112,7 +118,11 @@ export default function CriterionLine({ entry, meta, editable, onSave, saving })
               <div className="flex items-center justify-between gap-2">
                 <span className="font-medium">{f.label || `Feedback ${idx + 1}`}</span>
                 <span className="font-medium tabular-nums">
-                  {f.ratingLabel ? `${f.ratingLabel}${f.pct !== null && f.pct !== undefined ? ` (${fmtPct(f.pct)})` : ""}` : "—"}
+                  {f.notRequired
+                    ? "Not Required — excluded"
+                    : f.ratingLabel
+                      ? `${f.ratingLabel}${f.pct !== null && f.pct !== undefined ? ` (${fmtPct(f.pct)})` : ""}`
+                      : "—"}
                 </span>
               </div>
               {f.comment && <p className="mt-1 text-muted">Remark: {f.comment}</p>}

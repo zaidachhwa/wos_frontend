@@ -5,7 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ThumbsDown, Minus, ThumbsUp, Calendar, AlertCircle } from "lucide-react";
+import { ThumbsDown, Minus, ThumbsUp, Ban, AlertCircle } from "lucide-react";
 
 import Dialog from "@/components/ui/Dialog";
 import { Button, Select, Textarea, Input } from "@/components/ui/Field";
@@ -24,7 +24,7 @@ const schema = yup.object({
   employeeId: yup.string().required("Select an employee"),
   criterionId: yup.string().required("Select a criterion to evaluate"),
   date: yup.string().required("Date is required"),
-  rating: yup.string().oneOf(["poor", "average", "good"], "Select a rating").required("Rating is required"),
+  rating: yup.string().oneOf(["poor", "average", "good", "not_required"], "Select a rating").required("Rating is required"),
   comment: yup.string().max(2000),
 });
 
@@ -199,7 +199,7 @@ export default function EvaluationDialog({ open, onClose: onCloseProp, initialEm
         {/* Rating Options */}
         <div className="space-y-2 pt-1">
           <label className="text-sm font-medium">Performance Rating</label>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
               {
                 key: "poor",
@@ -224,6 +224,14 @@ export default function EvaluationDialog({ open, onClose: onCloseProp, initialEm
                 score: "100%",
                 color: "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
                 selectedColor: "border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-500/20 text-emerald-600 font-semibold",
+              },
+              {
+                key: "not_required",
+                label: "Not Required",
+                icon: Ban,
+                score: "Excluded",
+                color: "border-border bg-surface text-muted",
+                selectedColor: "border-info ring-2 ring-info/20 bg-info/15 text-info font-semibold",
               },
             ].map((r) => {
               const isSelected = selectedRating === r.key;

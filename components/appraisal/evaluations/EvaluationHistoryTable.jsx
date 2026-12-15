@@ -9,6 +9,7 @@ import {
   ThumbsDown,
   Minus,
   ThumbsUp,
+  Ban,
   Plus,
   Clock,
   User,
@@ -256,12 +257,17 @@ export default function EvaluationHistoryTable({ onRecordEvaluation }) {
                           <ThumbsDown size={12} /> Poor
                         </span>
                       )}
+                      {ev.rating === "not_required" && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-info/30 bg-info/10 px-2.5 py-0.5 text-xs font-semibold text-info">
+                          <Ban size={12} /> Not Required
+                        </span>
+                      )}
                     </td>
 
                     {/* Numeric Score */}
                     <td className="px-4 py-3 text-center whitespace-nowrap">
                       <span className="font-semibold tabular-nums text-foreground">
-                        {ev.numericScore}%
+                        {ev.rating === "not_required" || ev.numericScore === null ? "Excluded" : `${ev.numericScore}%`}
                       </span>
                     </td>
 

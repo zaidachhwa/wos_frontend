@@ -1,6 +1,7 @@
 import WidgetCard from "@/components/dashboard/WidgetCard";
 import DailyPlanCard from "@/components/dashboard/DailyPlanCard";
 import WorkloadCard from "@/components/dashboard/WorkloadCard";
+import WorkAnniversariesCard from "@/components/dashboard/WorkAnniversariesCard";
 import TaskMiniList from "@/components/dashboard/TaskMiniList";
 import ScheduleList from "@/components/dashboard/ScheduleList";
 import ActivityFeed from "@/components/shared/ActivityFeed";
@@ -88,6 +89,10 @@ export default function ManagerDashboard({ data }) {
       <WorkloadCard workload={data.workload} />
 
       <DailyPlanCard />
+
+      {data.workAnniversaries && (
+        <WorkAnniversariesCard workAnniversaries={data.workAnniversaries} className="lg:col-span-3" />
+      )}
 
       <WidgetCard title="Recent activity" className="lg:col-span-3">
         <ActivityFeed activities={data.recentActivity} />

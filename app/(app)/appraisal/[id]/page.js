@@ -159,11 +159,21 @@ export default function AppraisalDetailPage({ params }) {
               <span className="font-semibold">Total</span>
               <span className="text-lg font-semibold tabular-nums">{fmtScore(a.totalScore)} / 100</span>
             </div>
-            {adj && (
-              <p className="mt-1 text-xs text-muted">
-                Absent all month for {fmtScore(adj.fullWeight - adj.countedWeight)}% of the weightage, so it isn&apos;t counted: criteria {fmtScore(adj.rawTotal)} / {fmtScore(adj.countedWeight)} scaled to {fmtScore(a.baseScore)} / {fmtScore(adj.fullWeight)}.
-              </p>
-            )}
+            {adj && (() => {
+              const topExcluded = (a.entries || []).filter((e) => !e.parentKey && e.excluded);
+              const hasNotReq = topExcluded.some((e) => e.notRequired);
+              const hasAbsent = topExcluded.some((e) => !e.notRequired);
+              const prefix = hasNotReq && hasAbsent
+                ? `Excluded (absent / not required) for ${fmtScore(adj.fullWeight - adj.countedWeight)}% of the weightage, so it isn't counted: `
+                : hasNotReq
+                  ? `Not required for ${fmtScore(adj.fullWeight - adj.countedWeight)}% of the weightage, so it is excluded from the average: `
+                  : `Absent all month for ${fmtScore(adj.fullWeight - adj.countedWeight)}% of the weightage, so it isn't counted: `;
+              return (
+                <p className="mt-1 text-xs text-muted">
+                  {prefix}criteria {fmtScore(adj.rawTotal)} / {fmtScore(adj.countedWeight)} scaled to {fmtScore(a.baseScore)} / {fmtScore(adj.fullWeight)}.
+                </p>
+              );
+            })()}
           </div>
         </div>
 

@@ -13,6 +13,7 @@ import {
   ThumbsDown,
   Minus,
   ThumbsUp,
+  Ban,
   User,
   Calendar,
   FileText,
@@ -367,7 +368,11 @@ export default function MonthlyPerformanceView({
                               Performance
                             </span>
                             <p className="text-sm font-semibold tabular-nums">
-                              {criterion.avgNumericScore !== null ? `${criterion.avgNumericScore}%` : "—"}
+                              {criterion.excluded
+                                ? "Excluded"
+                                : criterion.avgNumericScore !== null
+                                  ? `${criterion.avgNumericScore}%`
+                                  : "—"}
                             </p>
                           </div>
 
@@ -436,6 +441,11 @@ export default function MonthlyPerformanceView({
                           <span className="inline-flex items-center gap-1 text-emerald-500">
                             <ThumbsUp size={13} /> Good: <strong>{criterion.ratingsCount.good}</strong>
                           </span>
+                          {criterion.ratingsCount.not_required > 0 && (
+                            <span className="inline-flex items-center gap-1 text-info">
+                              <Ban size={13} /> Not Required: <strong>{criterion.ratingsCount.not_required}</strong>
+                            </span>
+                          )}
                           {criterion.evaluations?.length > 0 && (
                             <button
                               type="button"
@@ -474,10 +484,12 @@ export default function MonthlyPerformanceView({
                                         ? "bg-emerald-500/10 text-emerald-500"
                                         : ev.rating === "average"
                                         ? "bg-amber-500/10 text-amber-500"
+                                        : ev.rating === "not_required"
+                                        ? "bg-info/10 text-info"
                                         : "bg-rose-500/10 text-rose-500"
                                     }`}
                                   >
-                                    {ev.rating} ({ev.numericScore}%)
+                                    {ev.rating === "not_required" ? "Not Required (Excluded)" : `${ev.rating} (${ev.numericScore}%)`}
                                   </span>
                                 </div>
                               </div>
@@ -523,7 +535,7 @@ export default function MonthlyPerformanceView({
                                     <div className="text-right">
                                       <span className="text-[10px] text-muted uppercase">Avg Score</span>
                                       <p className="font-semibold text-sm">
-                                        {sub.avgNumericScore !== null ? `${sub.avgNumericScore}%` : "—"}
+                                        {sub.excluded ? "Excluded" : sub.avgNumericScore !== null ? `${sub.avgNumericScore}%` : "—"}
                                       </p>
                                     </div>
 
@@ -552,6 +564,9 @@ export default function MonthlyPerformanceView({
                                     <span className="text-rose-500">Poor: {sub.ratingsCount?.poor || 0}</span>
                                     <span className="text-amber-500">Avg: {sub.ratingsCount?.average || 0}</span>
                                     <span className="text-emerald-500">Good: {sub.ratingsCount?.good || 0}</span>
+                                    {(sub.ratingsCount?.not_required || 0) > 0 && (
+                                      <span className="text-info">Not Req: {sub.ratingsCount.not_required}</span>
+                                    )}
                                   </div>
 
                                   {sub.evaluations?.length > 0 && (
@@ -592,10 +607,12 @@ export default function MonthlyPerformanceView({
                                               ? "text-emerald-500"
                                               : ev.rating === "average"
                                               ? "text-amber-500"
+                                              : ev.rating === "not_required"
+                                              ? "text-info"
                                               : "text-rose-500"
                                           }`}
                                         >
-                                          {ev.rating} ({ev.numericScore}%)
+                                          {ev.rating === "not_required" ? "Not Required (Excluded)" : `${ev.rating} (${ev.numericScore}%)`}
                                         </span>
                                       </div>
                                     ))}

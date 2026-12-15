@@ -6,6 +6,7 @@ const RATING_TONES = {
   good: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
   average: "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400",
   poor: "border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400",
+  not_required: "border-info/30 bg-info/10 text-info",
 };
 
 const shortDate = (ymd) =>
@@ -36,7 +37,7 @@ export default function PeriodMarks({ criterion, onMark, compact = false }) {
               {ev ? (
                 <div className="mt-1 space-y-0.5">
                   <p className="font-medium capitalize">
-                    {ev.rating} · {ev.numericScore}%
+                    {ev.rating === "not_required" ? "Not Required · Excluded" : `${ev.rating} · ${ev.numericScore}%`}
                     {ev.evaluator?.name && <span className="block font-normal normal-case text-muted">by {ev.evaluator.name}</span>}
                   </p>
                   {ev.comment && <p className="line-clamp-2 text-[11px] font-normal text-muted">“{ev.comment}”</p>}

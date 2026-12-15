@@ -5,6 +5,8 @@ import { Plus, Trash2 } from "lucide-react";
 
 import { Button, Input, Textarea } from "@/components/ui/Field";
 
+const NOT_REQUIRED_KEY = "not_required";
+
 // HR controls under a criterion: pick one or multiple ratings (manual,
 // monthly or per-period), or adjust the system percentage with a mandatory
 // reason (hybrid). Saves go to the backend, which rescores.
@@ -71,10 +73,15 @@ function MultiFeedbackEditor({
                   <span className="text-xs font-semibold uppercase tracking-wide text-muted">
                     Feedback #{idx + 1}
                   </span>
-                  {pct !== null && pct !== undefined && (
-                    <span className="text-xs font-medium tabular-nums text-info">
-                      {Number(pct).toFixed(2)}%
-                    </span>
+                  {saved?.notRequired || fb.ratingKey === NOT_REQUIRED_KEY ? (
+                    <span className="text-xs font-medium text-muted">Excluded from average</span>
+                  ) : (
+                    pct !== null &&
+                    pct !== undefined && (
+                      <span className="text-xs font-medium tabular-nums text-info">
+                        {Number(pct).toFixed(2)}%
+                      </span>
+                    )
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -100,6 +107,24 @@ function MultiFeedbackEditor({
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={fb.ratingKey === NOT_REQUIRED_KEY}
+                      disabled={saving}
+                      onClick={() => {
+                        const selected = fb.ratingKey === NOT_REQUIRED_KEY;
+                        const next = updateRow(idx, { ratingKey: selected ? null : NOT_REQUIRED_KEY });
+                        persist(next);
+                      }}
+                      className={`rounded-btn border px-2.5 py-1 text-xs font-medium transition-colors duration-150 disabled:opacity-50 ${
+                        fb.ratingKey === NOT_REQUIRED_KEY
+                          ? "border-info bg-info/15 text-info"
+                          : "border-border bg-surface text-muted hover:text-primary"
+                      }`}
+                    >
+                      Not Required
+                    </button>
                   </div>
                   <button
                     type="button"
@@ -236,12 +261,19 @@ export default function CriterionEvaluation({ entry, meta, onSave, saving }) {
                       {shortDate(p.startDate)}
                       {p.endDate !== p.startDate && ` – ${shortDate(p.endDate)}`}
                     </span>
-                    {p.pct !== null && p.pct !== undefined && (
-                      <span className="ml-2 text-xs font-medium tabular-nums text-info">
-                        {isMultiPeriod ? `Avg: ${Number(p.pct).toFixed(2)}%` : `${Number(p.pct).toFixed(2)}%`}
+                    {p.notRequired ? (
+                      <span className="ml-2 rounded-btn border border-info/30 bg-info/10 px-2 py-0.5 text-[11px] font-medium text-info">
+                        Not Required · excluded
                       </span>
+                    ) : (
+                      p.pct !== null &&
+                      p.pct !== undefined && (
+                        <span className="ml-2 text-xs font-medium tabular-nums text-info">
+                          {isMultiPeriod ? `Avg: ${Number(p.pct).toFixed(2)}%` : `${Number(p.pct).toFixed(2)}%`}
+                        </span>
+                      )
                     )}
-                    {isMultiPeriod && p.ratingLabel && (
+                    {isMultiPeriod && !p.notRequired && p.ratingLabel && (
                       <span className="ml-2 text-xs text-muted">({p.ratingLabel})</span>
                     )}
                   </div>
@@ -272,6 +304,27 @@ export default function CriterionEvaluation({ entry, meta, onSave, saving }) {
                             </button>
                           );
                         })}
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={p.ratingKey === NOT_REQUIRED_KEY}
+                          disabled={saving}
+                          onClick={() => {
+                            const selected = p.ratingKey === NOT_REQUIRED_KEY;
+                            const payload = { periodStart: p.startDate, ratingKey: selected ? null : NOT_REQUIRED_KEY };
+                            if (draft !== undefined) payload.comment = draft;
+                            onSave(payload).then((fresh) => {
+                              if (fresh && draft !== undefined) clearPeriodDraft(p.startDate);
+                            });
+                          }}
+                          className={`rounded-btn border px-2.5 py-1 text-xs font-medium transition-colors duration-150 disabled:opacity-50 ${
+                            p.ratingKey === NOT_REQUIRED_KEY
+                              ? "border-info bg-info/15 text-info"
+                              : "border-border bg-surface text-muted hover:text-primary"
+                          }`}
+                        >
+                          Not Required
+                        </button>
                       </div>
                       <button
                         type="button"
@@ -334,9 +387,21 @@ export default function CriterionEvaluation({ entry, meta, onSave, saving }) {
             );
           })}
         </div>
-        <p className="text-xs text-muted">
-          Score = average of the rated {entry.frequency === "biweekly" ? "fortnights" : entry.frequency === "daily" ? "days" : "weeks"}; absent weeks are not counted. Click + on any row to add multiple team member feedbacks.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted">
+            Score = average of the rated {entry.frequency === "biweekly" ? "fortnights" : entry.frequency === "daily" ? "days" : "weeks"}; absent and Not Required periods are excluded from the average. Click + on any row to add multiple team member feedbacks.
+          </p>
+          {entry.periods.some((p) => !p.absent && !p.notRequired) && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => onSave({ applyToAllPeriods: true, ratingKey: NOT_REQUIRED_KEY })}
+              className="shrink-0 rounded-btn border border-border bg-surface px-2.5 py-1 text-xs font-medium text-muted transition-colors hover:border-info/50 hover:text-info disabled:opacity-50"
+            >
+              Mark all Not Required
+            </button>
+          )}
+        </div>
         {entry.comment && <p className="text-xs text-muted">Legacy note: {entry.comment}</p>}
       </div>
     );
@@ -393,6 +458,22 @@ export default function CriterionEvaluation({ entry, meta, onSave, saving }) {
                 </button>
               );
             })}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={entry.ratingKey === NOT_REQUIRED_KEY}
+              disabled={saving}
+              onClick={() =>
+                onSave({ ratingKey: entry.ratingKey === NOT_REQUIRED_KEY ? null : NOT_REQUIRED_KEY })
+              }
+              className={`rounded-btn border px-3 py-1.5 text-sm font-medium transition-colors duration-150 disabled:opacity-50 ${
+                entry.ratingKey === NOT_REQUIRED_KEY
+                  ? "border-info bg-info/15 text-info"
+                  : "border-border bg-surface text-muted hover:text-primary"
+              }`}
+            >
+              Not Required
+            </button>
           </div>
           <button
             type="button"

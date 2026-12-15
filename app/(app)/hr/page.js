@@ -25,7 +25,9 @@ import EmptyState from "@/components/ui/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
 import Badge from "@/components/ui/Badge";
 import { Input, Select, Textarea, Button } from "@/components/ui/Field";
+import WorkAnniversariesCard from "@/components/dashboard/WorkAnniversariesCard";
 import UserDialog from "@/components/team/UserDialog";
+import { buildWorkAnniversaries } from "@/lib/appraisal";
 import {
   fetchAttendance,
   markAttendance,
@@ -299,6 +301,7 @@ export default function HrPortalPage() {
   const { data: departments = [] } = useQuery({ queryKey: ["departments"], queryFn: fetchDepartments, enabled: isHr });
   const { data: teams = [] } = useQuery({ queryKey: ["teams"], queryFn: fetchTeams, enabled: isHr });
   const employees = useMemo(() => users.filter((u) => TRACKED_ROLES.includes(u.role)), [users]);
+  const workAnniversaries = useMemo(() => (users.length ? buildWorkAnniversaries(users) : null), [users]);
 
   const { data: records = [], isLoading } = useQuery({
     queryKey: ["attendance", month],
@@ -427,6 +430,8 @@ export default function HrPortalPage() {
           </Link>
         </div>
       </div>
+
+      {workAnniversaries && <WorkAnniversariesCard workAnniversaries={workAnniversaries} />}
 
       <div className="flex flex-wrap items-end gap-3 rounded-card border border-border bg-surface p-4">
         <Sparkles size={16} className="mb-2.5 text-muted" />

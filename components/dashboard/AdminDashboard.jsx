@@ -1,5 +1,6 @@
 import WidgetCard from "@/components/dashboard/WidgetCard";
 import DailyPlanCard from "@/components/dashboard/DailyPlanCard";
+import WorkAnniversariesCard from "@/components/dashboard/WorkAnniversariesCard";
 import ActivityFeed from "@/components/shared/ActivityFeed";
 import Badge from "@/components/ui/Badge";
 
@@ -77,6 +78,8 @@ export default function AdminDashboard({ data }) {
       </WidgetCard>
 
       <DailyPlanCard />
+
+      <WorkAnniversariesCard workAnniversaries={data.workAnniversaries} className="lg:col-span-3" />
 
       <WidgetCard title="Recent activity" className="lg:col-span-3">
         <ActivityFeed activities={recentActivity} />
